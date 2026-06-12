@@ -6,6 +6,8 @@
 # ──────────────────────────────────────────────────────────────
 # COMPONENTE 1: BASE DE CONOCIMIENTO
 # Aquí vive el conocimiento del experto técnico.
+# Cada regla tiene: id, condiciones (lista de síntomas requeridos),
+# conclusión y un factor de confianza de 0 a 1.
 # ──────────────────────────────────────────────────────────────
 
 base_de_conocimiento = [
@@ -96,25 +98,37 @@ base_de_conocimiento = [
 
 # ──────────────────────────────────────────────────────────────
 # COMPONENTE 2: BASE DE HECHOS (Working Memory)
+# Estado actual del caso. Usamos un set de Python para
+# representar los síntomas presentes (eficiente para búsqueda).
 # ──────────────────────────────────────────────────────────────
 
-base_de_hechos = set()  
+base_de_hechos = set()   # vacía al inicio, se llena con los síntomas
 
 # ──────────────────────────────────────────────────────────────
-# COMPONENTE 3: MOTOR DE INFERENCIA, EXPLICACIÓN Y RANKING
+# COMPONENTE 3: MOTOR DE INFERENCIA
+# Funciones de equiparación y resolución de conflictos
 # ──────────────────────────────────────────────────────────────
 
 def equiparar(base_conocimiento, hechos):
-    """Proceso de equiparación estricta (100% de condiciones cumplidas)."""
+    """
+    Proceso de equiparación (pattern matching).
+    Retorna todas las reglas cuyas condiciones están satisfechas
+    por los hechos actuales. Esto es el 'conflict set'.
+    """
     conflict_set = []
     for regla in base_conocimiento:
+        # Verificar si TODOS los síntomas de la regla están en los hechos
+        # set.issubset() es O(len(condiciones)), más eficiente que un bucle
         if set(regla['condiciones']).issubset(hechos):
             conflict_set.append(regla)
     return conflict_set
 
 
 def resolver_conflictos(conflict_set):
-    """Estrategia de resolución: mayor confianza y especificidad."""
+    """
+    Estrategia de resolución de conflictos: mayor confianza.
+    Si hay empate, preferir la regla con más condiciones (más específica).
+    """
     if not conflict_set:
         return None
     return max(
@@ -176,7 +190,10 @@ def mostrar_ranking_completo(base_conocimiento, hechos):
 
 
 def inferir(base_conocimiento, hechos):
-    """Motor de inferencia principal."""
+    """
+    Motor de inferencia principal.
+    Ejecuta el ciclo de equiparación → resolución → ejecución.
+    """
     print()
     print('━' * 74)
     print('  MOTOR DE INFERENCIA INICIADO')
@@ -194,6 +211,9 @@ def inferir(base_conocimiento, hechos):
         return
 
     regla = resolver_conflictos(conflict_set)
+# ──────────────────────────────────────────────────────────────
+# COMPONENTE 4: INTERFAZ DE EXPLICACIÓN
+# ──────────────────────────────────────────────────────────────
 
     print('  DIAGNÓSTICO PRINCIPAL')
     print('  ──────────────────────────────────────────────────────────────────────')
